@@ -35,7 +35,7 @@ function ema(data,p){let k=2/(p+1),e=data[0];for(let i=1;i<data.length;i++)e=dat
 function rsi(closes){let g=0,l=0;for(let i=closes.length-14;i<closes.length;i++){let d=closes[i]-closes[i-1];if(d>0)g+=d;else l-=d}g/=14;l/=14;return 100-(100/(1+g/(l||1)))}
 async function load(){
 try{
-let url="https://api.allorigins.win/raw?url="+encodeURIComponent("https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=210");
+let url="https://corsproxy.io/?url="+encodeURIComponent("https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=210");
 let res=await fetch(url);let d=await res.json();
 let closes=d.map(x=>parseFloat(x[4]));let vols=d.map(x=>parseFloat(x[5]));
 let prix=closes[closes.length-1];let e50=ema(closes,50);let e200=ema(closes,200);let r=rsi(closes);
