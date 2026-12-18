@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denham Capital | Score 3/3</title>
+<style>
+  :root {
+    --line: rgba(167, 139, 250, 0.16);
+    --text: #f5f5f7;
+    --muted: #9a9aa3;
+    --violet: #a78bfa;
+    --teal: #5eead4;
+    --blue: #3b82f6;
+    --red: #ef4444;
+    --amber: #fbbf24;
+    --grad: linear-gradient(135deg, #5eead4 0%, #a78bfa 50%, #c4b5fd 100%);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #000;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 20px 56px;
+    font-family: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .wrap { max-width: 1000px; margin: 0 auto; position: relative; z-index: 1; }
+
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 600; }
+  .brand span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tag { font-size: 0.78rem; color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.4); padding: 8px 14px; border-radius: 999px; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 500; letter-spacing: -0.03em; }
+  .sub { color: var(--muted); margin: 8px 0 24px; font-size: 0.95rem; }
+  h2 { font-size: 1.05rem; font-weight: 500; margin-bottom: 14px; }
+
+  .card {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 18px;
+  }
+  .hint { color: var(--muted); font-size: 0.85rem; margin-top: 10px; line-height: 1.5; }
+  .meta { color: var(--muted); font-size: 0.85rem; }
+
+  .controls { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end; }
+  label { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 6px; font-family: ui-monospace, Menlo, monospace; }
+  select, input {
+    width: 100%; background: #0a0a0d; color: var(--text);
+    border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px;
+    font: inherit; font-size: 0.95rem;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--violet); }
+
+  button {
+    font: inherit; font-size: 0.95rem; padding: 12px 20px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--violet); background: rgba(124, 58, 237, 0.25); color: var(--text);
+  }
+  button:hover { background: rgba(124, 58, 237, 0.45); }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .stat { border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: rgba(0, 0, 0, 0.4); }
+  .stat .k { color: var(--muted); font-size: 0.75rem; font-family: ui-monospace, Menlo, monospace; margin-bottom: 6px; }
+  .stat .v { font-size: 1.4rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .stat .s { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
+
+  .test { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+  .test:first-child { border-top: none; padding-top: 0; }
+  .mark { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; flex-shrink: 0; font-size: 0.9rem; background: rgba(255, 255, 255, 0.06); color: var(--muted); }
+  .mark.ok { background: rgba(59, 130, 246, 0.2); color: var(--blue); }
+  .mark.ko { background: rgba(239, 68, 68, 0.2); color: var(--red); }
+  .test h3 { font-size: 0.95rem; font-weight: 500; margin-bottom: 2px; }
+  .test p { color: var(--muted); font-size: 0.88rem; }
+
+  .decision { text-align: center; padding: 28px 20px; }
+  .score { font-size: 3.2rem; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .score small { font-size: 1.3rem; color: var(--muted); font-weight: 400; }
+  .verdict { margin-top: 8px; font-size: 1.15rem; font-weight: 500; }
+  .levels { margin-top: 14px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: 0.88rem; line-height: 1.8; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 11px 8px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th { color: var(--muted); font-weight: 400; font-size: 0.78rem; font-family: ui-monospace, Menlo, monospace; border-top: none; }
+  td.r, th.r { text-align: right; }
+  .res-cible { color: var(--blue); font-weight: 600; }
+  .res-stop { color: var(--red); font-weight: 600; }
+  .res-neutre { color: var(--muted); }
+  .empty { color: var(--muted); padding: 14px 0; font-size: 0.92rem; }
+
+  .error { border: 1px solid rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.08); color: #fecaca; border-radius: 14px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.6; margin-bottom: 18px; display: none; }
+  .error.show { display: block; }
+
+  footer { margin-top: 26px; color: var(--muted); font-size: 0.8rem; line-height: 1.6; border-top: 1px solid var(--line); padding-top: 16px; }
+  @media (max-width: 640px) { .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<main class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="34" height="22" viewBox="0 0 44 30" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5eead4"/>
+            <stop offset="1" stop-color="#a78bfa"/>
+          </linearGradient>
+        </defs>
+        <circle cx="8" cy="8" r="5" fill="none" stroke="#5eead4" stroke-width="2.4"/>
+        <circle cx="22" cy="18" r="5.5" fill="url(#lg)"/>
+        <circle cx="36" cy="8" r="5" fill="none" stroke="#a78bfa" stroke-width="2.4"/>
+      </svg>
+      <span>Prooftag AI</span>
+    </div>
+    <div class="tag">Denham Capital</div>
+  </header>
+
+  <h1>Score Denham 3/3</h1>
+  <p class="sub">BTC/USDT, bougies publiques de Binance. Calcul sur les bougies clôturées uniquement.</p>
+
+  <div class="error" id="error" role="alert"></div>
+
+  <section class="card">
+    <h2>Réglages</h2>
+    <div class="controls">
+      <div>
+        <label for="tf">Intervalle</label>
+        <select id="tf">
+          <option value="1h">1 heure</option>
+          <option value="4h" selected>4 heures</option>
+          <option value="1d">1 jour</option>
+        </select>
+      </div>
+      <div><label for="sl">Stop (%)</label><input id="sl" type="number" step="0.1" min="0.1" max="50" value="1"></div>
+      <div><label for="tp">Cible (%)</label><input id="tp" type="number" step="0.1" min="0.1" max="100" value="3"></div>
+      <div><label for="hz">Horizon (bougies)</label><input id="hz" type="number" step="1" min="1" max="100" value="6"></div>
+      <div><label for="k">Signaux affichés</label><input id="k" type="number" step="1" min="1" max="20" value="3"></div>
+    </div>
+    <div class="btns">
+      <button id="refresh" type="button">Actualiser</button>
+      <button id="history" type="button">Voir les derniers signaux</button>
+      <span class="meta" id="updated"></span>
+    </div>
+    <p class="hint">Changer le stop, la cible, l'horizon ou le nombre de signaux recalcule sans nouvel appel réseau. Changer l'intervalle recharge les données.</p>
+  </section>
+
+  <section class="card">
+    <div class="grid">
+      <div class="stat"><div class="k">PRIX (DERNIÈRE CLÔTURE)</div><div class="v" id="price">—</div><div class="s" id="priceDate">&nbsp;</div></div>
+      <div class="stat"><div class="k">EMA 50</div><div class="v" id="ema50">—</div><div class="s" id="ema50s">&nbsp;</div></div>
+      <div class="stat"><div class="k">EMA 200</div><div class="v" id="ema200">—</div><div class="s" id="ema200s">&nbsp;</div></div>
+      <div class="stat"><div class="k">RSI 14</div><div class="v" id="rsi">—</div><div class="s">Lissage de Wilder</div></div>
+      <div class="stat"><div class="k">VOLUME (CLÔTURE)</div><div class="v" id="vol">—</div><div class="s" id="volPrev">&nbsp;</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Les trois tests</h2>
+    <div class="test"><div class="mark" id="m1">·</div><div><h3>1. Tendance (EMA)</h3><p id="t1">En attente des données.</p></div></div>
+    <div class="test"><div class="mark" id="m2">·</div><div><h3>2. Momentum (RSI entre 45 et 60)</h3><p id="t2">En attente des données.</p></div></div>
+    <div class="test"><div class="mark" id="m3">·</div><div><h3>3. Force (volume en hausse)</h3><p id="t3">En attente des données.</p></div></div>
+  </section>
+
+  <section class="card decision">
+    <div class="score" id="score">— <small>/ 3</small></div>
+    <div class="verdict" id="verdict">Chargement…</div>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="card" id="histCard" hidden>
+    <h2>Historique des signaux 3/3</h2>
+    <p class="hint" id="histNote"></p>
+    <div class="grid" id="histStats" style="margin:16px 0"></div>
+    <div id="histTable"></div>
+  </section>
+
+  <footer>
+    Outil d'aide à l'analyse, pas un conseil en investissement. Le test historique est simplifié : pas de frais, pas de glissement de prix, et si le stop et la cible sont touchés dans la même bougie, le stop est compté en premier. Le passé ne garantit rien. Le trading de crypto-actifs comporte un risque de perte totale.
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Constantes ----------
+  const SYMBOL = "BTCUSDT";
+  const HOSTS = ["https://api.binance.com", "https://api.binance.us"];
+  const TIMEOUT_MS = 12000;
+  const REFRESH_MS = 60000;
+  const WARMUP = 200;        // bougies nécessaires pour une EMA 200 fiable
+  const MIN_CANDLES = 260;   // marge pour l'historique
+
+  // ---------- Raccourcis ----------
+  const $ = (id) => document.getElementById(id);
+  const setText = (id, txt) => { $(id).textContent = txt; };
+  const fmt0 = (v) => Math.round(v).toLocaleString("fr-FR");
+  const fmtN = (v, d) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (v) => (v >= 0 ? "+" : "") + fmtN(v, 2) + " %";
+  const fmtDate = (t) => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+  // ---------- État ----------
+  let current = null;   // { tf, S } : données préparées du dernier chargement réussi
+  let loading = false;
+
+  // ---------- Réseau ----------
+  async function getJson(url) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+    try {
+      const r = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function fetchCandles(tf) {
+    const errors = [];
+    for (const host of HOSTS) {
+      try {
+        const rows = await getJson(host + "/api/v3/klines?symbol=" + SYMBOL + "&interval=" + tf + "&limit=1000");
+        if (!Array.isArray(rows)) throw new Error("réponse inattendue");
+        return parseCandles(rows);
+      } catch (e) {
+        errors.push(host + " : " + e.message);
+      }
+    }
+    throw new Error(errors.join(" | "));
+  }
+
+  // Ne garde que les bougies clôturées (closeTime passé)
+  function parseCandles(rows) {
+    const now = Date.now();
+    const closed = rows.filter((k) => Number(k[6]) < now);
+    return {
+      t: closed.map((k) => Number(k[0])),
+      o: closed.map((k) => Number(k[1])),
+      h: closed.map((k) => Number(k[2])),
+      l: closed.map((k) => Number(k[3])),
+      c: closed.map((k) => Number(k[4])),
+      v: closed.map((k) => Number(k[5]))
+    };
+  }
+
+  // ---------- Indicateurs ----------
+  // EMA amorcée par une moyenne simple ; valeurs valides à partir de l'indice p-1
+  function emaSeries(c, p) {
+    const out = new Array(c.length).fill(NaN);
+    let e = 0;
+    for (let i = 0; i < p; i++) e += c[i];
+    e /= p;
+    out[p - 1] = e;
+    const k = 2 / (p + 1);
+    for (let i = p; i < c.length; i++) {
+      e = c[i] * k + e * (1 - k);
+      out[i] = e;
+    }
+    return out;
+  }
+
+  // RSI avec lissage de Wilder ; valeurs valides à partir de l'indice p
+  function rsiSeries(c, p) {
+    const out = new Array(c.length).fill(NaN);
+    let gain = 0, loss = 0;
+    for (let i = 1; i <= p; i++) {
+      const d = c[i] - c[i - 1];
+      if (d > 0) gain += d; else loss -= d;
+    }
+    let ag = gain / p, al = loss / p;
+    out[p] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+    for (let i = p + 1; i < c.length; i++) {
+      const d = c[i] - c[i - 1];
+      ag = (ag * (p - 1) + Math.max(d, 0)) / p;
+      al = (al * (p - 1) + Math.max(-d, 0)) / p;
+      out[i] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+    }
+    return out;
+  }
+
+  function prepare(D) {
+    return {
+      t: D.t, o: D.o, h: D.h, l: D.l, c: D.c, v: D.v,
+      e50: emaSeries(D.c, 50),
+      e200: emaSeries(D.c, 200),
+      rsi: rsiSeries(D.c, 14)
+    };
+  }
+
+  // Score à la bougie i (bougie clôturée)
+  function scoreAt(S, i) {
+    const t1 = S.c[i] > S.e50[i] && S.c[i] > S.e200[i];
+    const t2 = S.rsi[i] >= 45 && S.rsi[i] <= 60;
+    const t3 = S.v[i] > S.v[i - 1];
+    return { t1: t1, t2: t2, t3: t3, score: (t1 ? 1 : 0) + (t2 ? 1 : 0) + (t3 ? 1 : 0) };
+  }
+
+  // ---------- Historique ----------
+  // Un signal = passage de moins de 3/3 à 3/3
+  function backtest(S, sl, tp, h) {
+    const n = S.c.length;
+    const out = [];
+    for (let i = WARMUP + 1; i <= n - 1 - h; i++) {
+      if (scoreAt(S, i).score !== 3) continue;
+      if (scoreAt(S, i - 1).score === 3) continue;
+      const entry = S.c[i];
+      const stop = entry * (1 - sl / 100);
+      const target = entry * (1 + tp / 100);
+      let outcome = "neutre";
+      let exit = S.c[i + h];
+      for (let j = i + 1; j <= i + h; j++) {
+        if (S.l[j] <= stop) { outcome = "stop"; exit = stop; break; }
+        if (S.h[j] >= target) { outcome = "cible"; exit = target; break; }
+      }
+      out.push({ t: S.t[i], entry: entry, outcome: outcome, ret: (exit / entry - 1) * 100 });
+    }
+    return out;
+  }
+
+  // ---------- Réglages ----------
+  function readNumber(id, min, max, fallback) {
+    const v = parseFloat($(id).value);
+    if (!Number.isFinite(v)) return fallback;
+    return Math.min(max, Math.max(min, v));
+  }
+
+  function settings() {
+    return {
+      tf: $("tf").value,
+      sl: readNumber("sl", 0.1, 50, 1),
+      tp: readNumber("tp", 0.1, 100, 3),
+      h: Math.round(readNumber("hz", 1, 100, 6)),
+      k: Math.round(readNumber("k", 1, 20, 3))
+    };
+  }
+
+  // ---------- Affichage ----------
+  function setMark(id, ok) {
+    const el = $(id);
+    el.textContent = ok ? "✓" : "✕";
+    el.className = "mark " + (ok ? "ok" : "ko");
+  }
+
+  function renderLive(S, cfg) {
+    const i = S.c.length - 1;
+    const sc = scoreAt(S, i);
+    const price = S.c[i], e50 = S.e50[i], e200 = S.e200[i], r = S.rsi[i];
+
+    setText("price", "$ " + fmt0(price));
+    setText("priceDate", "Clôture " + fmtDate(S.t[i]));
+    setText("ema50", "$ " + fmt0(e50));
+    setText("ema50s", price > e50 ? "Prix au-dessus" : "Prix en dessous");
+    setText("ema200", "$ " + fmt0(e200));
+    setText("ema200s", price > e200 ? "Prix au-dessus" : "Prix en dessous");
+    setText("rsi", fmtN(r, 1));
+    setText("vol", fmtN(S.v[i], 0));
+    setText("volPrev", "Précédente : " + fmtN(S.v[i - 1], 0));
+
+    setText("t1", sc.t1 ? "Prix au-dessus de l'EMA 50 et de l'EMA 200." : "Prix sous au moins une des deux EMA.");
+    setText("t2", "RSI à " + fmtN(r, 1) + (sc.t2 ? ", dans la zone 45 à 60." : ", hors de la zone 45 à 60."));
+    setText("t3", sc.t3 ? "Volume de la dernière clôture supérieur à la précédente." : "Volume de la dernière clôture inférieur ou égal à la précédente.");
+    setMark("m1", sc.t1);
+    setMark("m2", sc.t2);
+    setMark("m3", sc.t3);
+
+    $("score").innerHTML = sc.score + " <small>/ 3</small>";
+
+    const verdict = $("verdict");
+    if (sc.score === 3) {
+      verdict.textContent = "Signal 3/3 : setup complet";
+      verdict.style.color = "var(--blue)";
+      setText("levels",
+        "Entrée : $ " + fmt0(price) +
+        "\nStop : $ " + fmt0(price * (1 - cfg.sl / 100)) + " (-" + fmtN(cfg.sl, 1) + " %)" +
+        "\nCible : $ " + fmt0(price * (1 + cfg.tp / 100)) + " (+" + fmtN(cfg.tp, 1) + " %)");
+      $("levels").style.whiteSpace = "pre-line";
+    } else {
+      verdict.textContent = sc.score === 2 ? "Presque prêt : observer" : "Pas de signal : attendre";
+      verdict.style.color = sc.score === 2 ? "var(--amber)" : "var(--red)";
+      setText("levels", "");
+    }
+  }
+
+  function renderHistory(S, cfg) {
+    const rows = backtest(S, cfg.sl, cfg.tp, cfg.h);
+    const n = rows.length;
+    const cible = rows.filter((r) => r.outcome === "cible").length;
+    const stop = rows.filter((r) => r.outcome === "stop").length;
+    const moy = n ? rows.reduce((a, r) => a + r.ret, 0) / n : 0;
+
+    $("histCard").hidden = false;
+    setText("histNote",
+      "Intervalle " + cfg.tf + ", " + S.c.length + " bougies clôturées. Stop " + fmtN(cfg.sl, 1) +
+      " %, cible " + fmtN(cfg.tp, 1) + " %, horizon " + cfg.h + " bougies. Ces chiffres portent sur un petit échantillon et ne prédisent pas l'avenir.");
+
+    const stats = [
+      ["SIGNAUX", String(n), "passages à 3/3"],
+      ["CIBLE ATTEINTE", String(cible), n ? fmtN(cible / n * 100, 0) + " % des signaux" : "—"],
+      ["STOP TOUCHÉ", String(stop), n ? fmtN(stop / n * 100, 0) + " % des signaux" : "—"],
+      ["RENDEMENT MOYEN", n ? pct(moy) : "—", "à " + cfg.h + " bougies"]
+    ];
+    $("histStats").innerHTML = stats.map((s) =>
+      '<div class="stat"><div class="k">' + s[0] + '</div><div class="v">' + s[1] + '</div><div class="s">' + s[2] + '</div></div>'
+    ).join("");
+
+    if (n === 0) {
+      $("histTable").innerHTML = '<div class="empty">Aucun passage à 3/3 sur cette période.</div>';
+      return;
+    }
+
+    const labels = { cible: "Cible atteinte", stop: "Stop touché", neutre: "Ni l'un ni l'autre" };
+    const last = rows.slice(-cfg.k).reverse();
+    let html = '<table><thead><tr>' +
+      '<th>Date</th><th class="r">Entrée</th><th>Résultat</th><th class="r">Rendement à ' + cfg.h + ' bougies</th>' +
+      '</tr></thead><tbody>';
+    for (const r of last) {
+      html += '<tr>' +
+        '<td>' + fmtDate(r.t) + '</td>' +
+        '<td class="r">$ ' + fmt0(r.entry) + '</td>' +
+        '<td class="res-' + r.outcome + '">' + labels[r.outcome] + '</td>' +
+        '<td class="r">' + pct(r.ret) + '</td>' +
+        '</tr>';
+    }
+    html += "</tbody></table>";
+    $("histTable").innerHTML = html;
+  }
+
+  function render() {
+    if (!current) return;
+    const cfg = settings();
+    renderLive(current.S, cfg);
+    if (!$("histCard").hidden) renderHistory(current.S, cfg);
+  }
+
+  function showError(msg) {
+    const box = $("error");
+    box.textContent = msg;
+    box.classList.add("show");
+  }
+
+  function clearError() {
+    $("error").classList.remove("show");
+  }
+
+  // ---------- Chargement ----------
+  async function refresh() {
+    if (loading) return;
+    loading = true;
+    $("refresh").disabled = true;
+    const cfg = settings();
+    try {
+      const D = await fetchCandles(cfg.tf);
+      if (D.c.length < MIN_CANDLES) {
+        throw new Error("historique insuffisant (" + D.c.length + " bougies clôturées)");
+      }
+      current = { tf: cfg.tf, S: prepare(D) };
+      clearError();
+      render();
+      setText("updated", "Mis à jour à " + new Date().toLocaleTimeString("fr-FR"));
+    } catch (e) {
+      showError("Données indisponibles : " + e.message + ". Vérifiez votre connexion. Les derniers résultats valides restent affichés.");
+      if (!current) setText("verdict", "Analyse impossible pour le moment");
+    } finally {
+      loading = false;
+      $("refresh").disabled = false;
+    }
+  }
+
+  // ---------- Événements ----------
+  $("refresh").addEventListener("click", refresh);
+
+  $("history").addEventListener("click", () => {
+    if (!current) { refresh(); return; }
+    $("histCard").hidden = false;
+    render();
+  });
+
+  $("tf").addEventListener("change", () => {
+    if (!current || current.tf !== $("tf").value) refresh();
+    else render();
+  });
+
+  ["sl", "tp", "hz", "k"].forEach((id) => {
+    $(id).addEventListener("change", render);
+  });
+
+  refresh();
+  setInterval(refresh, REFRESH_MS);
+
+  // ---------- Toile de fond : tore épais en rotation ----------
+  const cv = $("bg");
+  const ctx = cv.getContext("2d");
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, dpr = 1;
+
+  function sizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  const TAU = Math.PI * 2, R = 1.0, r = 0.34, NU = 60, NV = 16;
+  const VIOLET = [167, 139, 250], TEAL = [94, 234, 212];
+  const LIGHT = [0.35, 0.55, -0.75];
+
+  function rot(p, ax, ay) {
+    const x1 = p[0] * Math.cos(ay) + p[2] * Math.sin(ay);
+    const z1 = -p[0] * Math.sin(ay) + p[2] * Math.cos(ay);
+    const y2 = p[1] * Math.cos(ax) - z1 * Math.sin(ax);
+    const z2 = p[1] * Math.sin(ax) + z1 * Math.cos(ax);
+    return [x1, y2, z2];
+  }
+
+  function torusPoint(u, v) {
+    const rr = R + r * Math.cos(v);
+    return [rr * Math.cos(u), r * Math.sin(v), rr * Math.sin(u)];
+  }
+
+  function drawTorus(t) {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, H);
+    const ax = 0.55 + 0.15 * Math.sin(t * 0.3), ay = t * 0.35;
+    const f = Math.min(W, H) * 0.42, cx = W * 0.72, cy = H * 0.45;
+    const du = TAU / NU, dv = TAU / NV;
+    const quads = [];
+    for (let i = 0; i < NU; i++) {
+      for (let j = 0; j < NV; j++) {
+        const u = i * du, v = j * dv;
+        const q = [torusPoint(u, v), torusPoint(u + du, v), torusPoint(u + du, v + dv), torusPoint(u, v + dv)]
+          .map((p) => rot(p, ax, ay));
+        const n = rot([Math.cos(v) * Math.cos(u), Math.sin(v), Math.cos(v) * Math.sin(u)], ax, ay);
+        const shade = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+        quads.push({ q: q, shade: shade, depth: (q[0][2] + q[1][2] + q[2][2] + q[3][2]) / 4 });
+      }
+    }
+    quads.sort((a, b) => a.depth - b.depth);
+    for (const Q of quads) {
+      const k = Math.min(1, Q.shade);
+      const col = [0, 1, 2].map((c) => Math.round(VIOLET[c] + (TEAL[c] - VIOLET[c]) * k));
+      ctx.beginPath();
+      Q.q.forEach((p, idx) => {
+        const s = 2.6 / (p[2] + 2.6);
+        const x = cx + p[0] * f * s, y = cy + p[1] * f * s;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + (0.10 + 0.40 * Q.shade) + ")";
+      ctx.fill();
+    }
+  }
+
+  function animate(now) {
+    drawTorus(now / 1000);
+    requestAnimationFrame(animate);
+  }
+
+  sizeCanvas();
+  window.addEventListener("resize", () => { sizeCanvas(); if (reduced) drawTorus(0); });
+  if (reduced) drawTorus(0); else requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
